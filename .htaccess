@@ -1,0 +1,5 @@
+# Mencegah daftar isi folder ditampilkan di browser
+Options -Indexes
+
+# Halaman default
+DirectoryIndex index.php

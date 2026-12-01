@@ -1,0 +1,538 @@
+/* =====================================================================
+   HALAMAN LOGIN — tampilan khusus
+   File : assets/css/login.css
+
+   Palet : navy (biru dongker) -> teal -> cyan
+   Isi   : latar animasi (aurora), teks berjalan (marquee),
+           animasi masuk kartu, dan efek interaksi form.
+   ===================================================================== */
+
+:root {
+    --login-navy: #040b16;
+    --login-deep: #0a2540;
+    --login-teal: #0f766e;
+    --login-cyan: #22d3ee;
+    --login-mint: #5eead4;
+    --login-radius: 22px;
+}
+
+/* ---------------------------------------------------------------------
+   1. Latar halaman
+   --------------------------------------------------------------------- */
+body.login-body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: #e2e8f0;
+    background:
+        radial-gradient(1100px 650px at 12% 6%, #0b3d66 0%, transparent 58%),
+        radial-gradient(900px 600px at 88% 94%, #0b4f5e 0%, transparent 58%),
+        linear-gradient(140deg, #040b16 0%, #06131f 38%, #08202c 68%, #04101a 100%);
+    background-size: 180% 180%;
+    animation: loginGradient 24s ease-in-out infinite;
+    overflow-x: hidden;
+}
+
+@keyframes loginGradient {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+}
+
+/* ---------------------------------------------------------------------
+   2. Aurora / blob bergerak
+   --------------------------------------------------------------------- */
+.bg-aurora {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.bg-aurora .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .5;
+    will-change: transform;
+    animation: blobFloat 20s ease-in-out infinite;
+}
+
+.blob-1 {
+    width: 560px;
+    height: 560px;
+    top: -14%;
+    left: -8%;
+    background: radial-gradient(circle at 30% 30%, #0ea5e9, #0b3d66 72%);
+}
+
+.blob-2 {
+    width: 520px;
+    height: 520px;
+    right: -10%;
+    bottom: -18%;
+    background: radial-gradient(circle at 70% 30%, #0d9488, #0b3a3a 72%);
+    animation-delay: -7s;
+    animation-duration: 25s;
+}
+
+.blob-3 {
+    width: 420px;
+    height: 420px;
+    top: 36%;
+    left: 46%;
+    opacity: .3;
+    background: radial-gradient(circle at 50% 50%, #0891b2, #0e4a5c 72%);
+    animation-delay: -13s;
+    animation-duration: 29s;
+}
+
+@keyframes blobFloat {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33%      { transform: translate3d(55px, -45px, 0) scale(1.12); }
+    66%      { transform: translate3d(-45px, 35px, 0) scale(.92); }
+}
+
+/* Garis grid halus yang bergerak pelan */
+.bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(148, 163, 184, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, .07) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
+    mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
+    animation: gridDrift 45s linear infinite;
+}
+
+@keyframes gridDrift {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 64px 64px, 64px 64px; }
+}
+
+/* ---------------------------------------------------------------------
+   3. Tulisan berjalan (marquee)
+   --------------------------------------------------------------------- */
+.ticker {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: rgba(4, 11, 22, .55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 8px 24px rgba(2, 6, 23, .35);
+}
+
+.ticker::before,
+.ticker::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 90px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.ticker::before { left: 0; background: linear-gradient(90deg, var(--login-navy), transparent); }
+.ticker::after  { right: 0; background: linear-gradient(270deg, var(--login-navy), transparent); }
+
+.ticker-track {
+    display: flex;
+    width: max-content;
+    animation: tickerScroll 42s linear infinite;
+    will-change: transform;
+}
+
+.ticker:hover .ticker-track { animation-play-state: paused; }
+
+.ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding-right: 3.4rem;
+    font-size: .76rem;
+    font-weight: 500;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+.ticker-item i {
+    color: var(--login-mint);
+    font-size: .85rem;
+}
+
+.ticker-item:nth-child(even) i { color: #7dd3fc; }
+
+@keyframes tickerScroll {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ---------------------------------------------------------------------
+   4. Susunan halaman
+   --------------------------------------------------------------------- */
+.login-wrap {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    padding: 5.5rem 1.5rem 2.5rem;
+}
+
+.login-foot {
+    font-size: .76rem;
+    letter-spacing: .04em;
+    color: rgba(203, 213, 225, .55);
+    text-align: center;
+    animation: fadeUp .8s .55s both;
+}
+
+/* ---------------------------------------------------------------------
+   5. Kartu login
+   --------------------------------------------------------------------- */
+.login-card {
+    width: 100%;
+    max-width: 980px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: var(--login-radius);
+    overflow: hidden;
+    background: #fff;
+    box-shadow:
+        0 40px 80px -22px rgba(2, 6, 23, .85),
+        0 0 0 1px rgba(255, 255, 255, .04),
+        0 0 110px -30px rgba(34, 211, 238, .45);
+    animation: cardIn .8s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------------------------------------------------------------------
+   6. Panel kiri (info)
+   --------------------------------------------------------------------- */
+.login-side {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    padding: 2.6rem 2.2rem;
+    background: linear-gradient(150deg, #0a2540 0%, #0b3d66 34%, #0e7490 76%, #0a5b6e 100%);
+    background-size: 190% 190%;
+    animation: sideGradient 18s ease-in-out infinite;
+}
+
+@keyframes sideGradient {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+}
+
+/* Kilau diagonal yang menyapu */
+.login-side::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -60%;
+    width: 65%;
+    height: 220%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .16), transparent);
+    transform: rotate(18deg);
+    animation: sideShine 8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes sideShine {
+    0%        { left: -60%; }
+    55%, 100% { left: 130%; }
+}
+
+/* Lingkaran dekoratif berdenyut */
+.login-side::after {
+    content: "";
+    position: absolute;
+    right: -120px;
+    bottom: -120px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(94, 234, 212, .22), rgba(94, 234, 212, .02) 70%);
+    animation: pulseCircle 7s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes pulseCircle {
+    0%, 100% { transform: scale(1); opacity: .85; }
+    50%      { transform: scale(1.09); opacity: .55; }
+}
+
+.login-side > * {
+    position: relative;
+    z-index: 1;
+}
+
+.login-side h2 {
+    font-size: 1.72rem;
+    line-height: 1.25;
+    animation: fadeUp .7s .15s both;
+}
+
+.login-side .lead-text {
+    font-size: .92rem;
+    color: rgba(255, 255, 255, .72);
+    animation: fadeUp .7s .25s both;
+}
+
+.login-side .feature-item {
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+    font-size: .9rem;
+    margin-bottom: .85rem;
+    animation: fadeUp .6s both;
+}
+
+.login-side .feature-item:nth-of-type(1) { animation-delay: .35s; }
+.login-side .feature-item:nth-of-type(2) { animation-delay: .45s; }
+.login-side .feature-item:nth-of-type(3) { animation-delay: .55s; }
+
+.login-side .feature-item i {
+    color: var(--login-mint);
+    margin-top: .1rem;
+}
+
+/* Logo panel kiri */
+.login-side .side-logo {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 auto;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.35rem;
+    color: #fff;
+    background: rgba(94, 234, 212, .16);
+    border: 1px solid rgba(94, 234, 212, .38);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 10px 24px rgba(2, 6, 23, .32);
+    animation: logoPulse 3.6s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+    0%, 100% { transform: translateY(0) rotate(0deg); box-shadow: 0 6px 16px rgba(2, 6, 23, .35); }
+    50%      { transform: translateY(-3px) rotate(-4deg); box-shadow: 0 12px 24px rgba(2, 6, 23, .45); }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------------------------------------------------------------
+   7. Panel kanan (form)
+   --------------------------------------------------------------------- */
+.login-form {
+    position: relative;
+    padding: 2.6rem 2.3rem;
+    background: #fff;
+}
+
+/* Garis aksen berjalan di bagian atas form */
+.login-form::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #0ea5e9, #14b8a6, #0a2540, #0ea5e9);
+    background-size: 220% 100%;
+    animation: accentFlow 7s linear infinite;
+}
+
+@keyframes accentFlow {
+    from { background-position: 0% 0; }
+    to   { background-position: 220% 0; }
+}
+
+.login-form h3 { animation: fadeUp .6s .1s both; }
+.login-form .sub-text { animation: fadeUp .6s .18s both; }
+.login-form form { animation: fadeUp .6s .26s both; }
+.login-form .demo-box { animation: fadeUp .6s .36s both; }
+
+.login-form .form-label {
+    font-size: .82rem;
+    letter-spacing: .01em;
+}
+
+.login-form .form-control {
+    padding: .72rem .95rem;
+    border-color: #e2e8f0;
+    background-color: #fbfdff;
+    transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+
+.login-form .form-control:focus {
+    background-color: #fff;
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 .22rem rgba(14, 165, 233, .15);
+}
+
+.login-form .input-group-text {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    transition: color .22s ease, background-color .22s ease, border-color .22s ease;
+}
+
+.login-form .input-group:focus-within .input-group-text {
+    background: #ecfeff;
+    border-color: #7dd3fc;
+    color: #0891b2;
+}
+
+/* Tombol login dengan gradien & kilau */
+.btn-login {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    padding: .8rem 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(100deg, #0f4c81 0%, #0e7490 52%, #0891b2 100%);
+    background-size: 190% 100%;
+    box-shadow: 0 14px 28px -12px rgba(8, 145, 178, .85);
+    transition: background-position .55s ease, transform .18s ease, box-shadow .3s ease;
+}
+
+.btn-login:hover,
+.btn-login:focus-visible {
+    color: #fff;
+    background-position: 100% 0;
+    transform: translateY(-1px);
+    box-shadow: 0 18px 34px -12px rgba(13, 148, 136, .9);
+}
+
+.btn-login:active { transform: translateY(0); }
+
+.btn-login::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
+    transform: skewX(-20deg);
+    transition: left .65s ease;
+}
+
+.btn-login:hover::after { left: 135%; }
+
+/* ---------------------------------------------------------------------
+   8. Kotak akun demo
+   --------------------------------------------------------------------- */
+.demo-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    font-size: .78rem;
+}
+
+.demo-akun {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: .55rem .6rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: .78rem;
+    line-height: 1.25;
+    color: #334155;
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease,
+                box-shadow .18s ease, transform .18s ease;
+}
+
+.demo-akun i { font-size: 1rem; }
+
+.demo-akun:hover {
+    border-color: #7dd3fc;
+    background: #ecfeff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(8, 145, 178, .14);
+}
+
+.demo-akun:active { transform: translateY(0); }
+
+.demo-akun.is-filled {
+    border-color: #0891b2;
+    background: #ecfeff;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, .16);
+}
+
+/* Efek kilat saat kolom terisi otomatis */
+.form-control.field-filled {
+    border-color: #0891b2 !important;
+    box-shadow: 0 0 0 .22rem rgba(8, 145, 178, .18) !important;
+}
+
+/* ---------------------------------------------------------------------
+   9. Responsif
+   --------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .login-wrap { padding: 5rem 1rem 2rem; }
+    .login-form { padding: 2rem 1.4rem; }
+    .login-card { border-radius: 18px; }
+    .ticker-item { font-size: .7rem; padding-right: 2.6rem; }
+}
+
+@media (max-width: 575.98px) {
+    .ticker { height: 40px; }
+    .login-wrap { padding-top: 4.6rem; }
+    .login-form h3 { font-size: 1.35rem; }
+}
+
+/* ---------------------------------------------------------------------
+   10. Hormati pengaturan "kurangi animasi"
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    body.login-body,
+    .bg-aurora .blob,
+    .bg-grid,
+    .ticker-track,
+    .login-card,
+    .login-side,
+    .login-side::before,
+    .login-side::after,
+    .login-side h2,
+    .login-side .lead-text,
+    .login-side .feature-item,
+    .login-side .side-logo,
+    .login-form h3,
+    .login-form .sub-text,
+    .login-form form,
+    .login-form .demo-box,
+    .login-form::before,
+    .login-foot {
+        animation: none !important;
+    }
+}
